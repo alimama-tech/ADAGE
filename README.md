@@ -19,10 +19,10 @@ designs and results to guide subsequent generations. See the [project blog](http
 
 ## Installation
 
-Use Python 3.9 or later and a Unix shell with `bash`. Run the commands below from the repository root.
+Use Python 3.9 or later and a Unix shell with `bash`. Start in the directory where you want to clone ADAGE.
 
 ```bash
-git clone https://github.com/1hhix/ADAGE.git
+git clone https://github.com/alimama-tech/ADAGE.git
 cd ADAGE
 python3 -m venv .venv
 source .venv/bin/activate
