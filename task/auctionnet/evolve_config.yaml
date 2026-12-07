@@ -1,0 +1,117 @@
+# AuctionNet dense rewards. Run commands from the repository root.
+seed_blueprint: "task/auctionnet/seed_blueprint.json"
+
+# Dataset paths support ${VAR} environment expansion.
+data_path: "auctionnet_env/data/trajectory/trajectory_data_all.csv"
+
+eval_data_path: "auctionnet_env/data/traffic/period-x.csv"
+
+task_sys_msg_file: "task/auctionnet/task_auctionnet.md"
+
+task_name: "auctionnet_evolve"
+
+device: "cuda"
+
+num_generations: 100
+
+# Main models: CLI list > this list > OPENAI_MODEL > llm.model.
+llm_models: []
+
+# Offline objective: mean Score(beta=2) + mean conversions at budget_rate=1.0.
+# Keep shell scale/target_return aligned with env_constants.
+eval:
+  mode: "shell"
+  shell_cmd: "bash task/auctionnet/eval_single_evolve.sh --checkpoint {checkpoint} --blueprint {blueprint} --scale 10000 --target_return 2.0 --data {eval_data}"
+  timeout_minutes: 30
+
+# Dimensions are enforced; other graph constants are defaults when absent.
+# scale/target_return/scale_action are training defaults, not injected graph keys.
+env_constants:
+  state_dim: 16
+  act_dim: 1
+  max_ep_len: 96
+  scale: 10000
+  target_return: 2.0
+  scale_action: false
+
+training:
+  num_steps: 10000
+  lr: 0.0001
+  batch_size: 64
+  grad_clip_norm: 0.25
+  weight_decay: 0.0001
+  warmup_steps: 1000
+  save_interval: 10000
+  enable_divergence_early_stop: true
+  data:
+    weighting: "RW"
+    alpha: 0.1
+
+parent_selection:
+  lambda: 5.0
+  novelty_exponent: 0.6
+  max_logit: 5.0
+  stagnation_threshold: 5
+  novelty_boost_step: 0.4
+  max_novelty_exponent: 2.0
+  max_children_per_parent: 10
+  quality_gate_ratio: 0.8
+  stagnation_lambda_boost: 2.0
+  stagnation_reset_children: false
+  offspring_quality_enabled: true
+  offspring_quality_lambda: 3.0
+  offspring_quality_min_children: 2
+  cross_num_inspirations: 3
+
+# Credentials: OPENAI_BASE_URL / OPENAI_API_KEY. Match the provider token limit.
+llm:
+  # model: "your-model-id"  # optional alternative to OPENAI_MODEL
+  max_tokens: 81920
+
+evolution_stages:
+  explore:
+    description: "Early exploration — try fundamentally different decision strategies"
+    ratio: [0.0, 0.25]
+    patch_probs: [0.2, 0.7, 0.1]
+  deepen:
+    description: "Mid-stage — refine promising decision strategies"
+    ratio: [0.25, 0.55]
+    patch_probs: [0.5, 0.3, 0.2]
+  combine:
+    description: "Late-stage — combine successful strategy elements"
+    ratio: [0.55, 0.80]
+    patch_probs: [0.3, 0.2, 0.5]
+  refine:
+    description: "Final — fine-tune the best decision strategy"
+    ratio: [0.80, 1.0]
+    patch_probs: [0.7, 0.15, 0.15]
+
+fix_loop:
+  max_fix_attempts: 3
+  max_overall_attempts: 2
+
+exploration_log:
+  max_proposed_in_prompt: 2
+  max_tried_in_prompt: 6
+  max_active_entries: 20
+
+# Reference values for evolution feedback.
+baselines:
+  per_budget_score_beta2:
+    "score_penalty": 348
+    "Conversions": 382
+    "ExceedRate": 0.3542
+  combined: 730
+
+web_search:
+  enabled: true
+  search_interval: 5
+  max_papers: 5
+  sources:
+    - "arxiv"
+    - "semantic_scholar"
+    - "web"
+
+meta_summary:
+  enabled: false
+  interval: 10

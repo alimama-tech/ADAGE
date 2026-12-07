@@ -1,0 +1,30 @@
+## Parent Blueprint A (Primary)
+```json
+{parent_a_yaml}
+```
+
+{parent_a_dataflow}
+
+Performance: combined_score = {parent_a_score:.4f}
+
+## Parent Blueprint B (Crossover Partner)
+```json
+{parent_b_yaml}
+```
+
+{parent_b_dataflow}
+
+Performance: combined_score = {parent_b_score:.4f}
+
+## Available Operators
+{available_operators}
+
+## Task
+
+Perform a **crossover** between the two blueprints above. Combine the best
+algorithmic ideas from each to create a new blueprint that outperforms both.
+
+Focus on combining IDEAS (e.g., how they handle state, what auxiliary signals
+they learn, how they make decisions), not just merging hyperparameters.
+
+Provide the complete new blueprint JSON.

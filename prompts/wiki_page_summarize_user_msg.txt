@@ -1,0 +1,5 @@
+Summarise each of the following {num_pages} wiki pages into at most {max_chars} characters each. Preserve concrete findings: module names, score numbers, error types, root causes, and what worked or failed.
+
+Output format: one summary per line, numbered to match the page numbers (1, 2, 3, ...). No headers, no extra text.
+
+{combined_pages}

@@ -1,0 +1,39 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Evolution run artefacts (generations, checkpoints, wiki, logs)
+workspace/
+generated_lib/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.traj_cache_offset.pkl
+.traj_cache_*.tmp
+
+# AuctionNet datasets and training logs (hundreds of GB, downloaded separately)
+auctionnet_env/data/
+auctionnet_env/data_sparse/
+auctionnet_env/logs/
+auctionnet_env/result/
+auctionnet_env/results/
+
+# Local environments and editor state
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.yaml
+secrets.yml
+
+# Local credential files
+.llm.env
+credentials.env

@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "algorithm_name": "DecisionTransformer",
+    "description": "Model autobidding as a sequence decision problem: given a history of (return-to-go, state, action) triples, predict the next bid offset α (final bid = (1+α)×pValue). The Decision Transformer treats offline RL as conditional sequence modeling — conditioning on desired returns to generate actions. α=0 means bidding at pValue (baseline), α>0 means overbidding, α<0 means underbidding. The architecture is decomposed into modular components (encoders, transformer core, action head) so that each can be independently modified, replaced, or extended.",
+    "parent": null
+  },
+  "design": {
+    "core_insight": "",
+    "key_innovations": [],
+    "new_operators": {}
+  },
+  "constants": {
+    "embed_dim": 64,
+    "transformer_layers": 3,
+    "transformer_heads": 1,
+    "mlp_dim": 512,
+    "max_seq_len": 1024,
+    "attn_dropout": 0.1,
+    "resid_dropout": 0.1,
+    "context_length": 20,
+    "action_tanh": false
+  },
+  "graph": {
+    "train": {
+      "inputs": [
+        "states",
+        "actions",
+        "rewards",
+        "dones",
+        "returns_to_go",
+        "timesteps",
+        "attention_mask",
+        "expanded_attention_mask"
+      ],
+      "outputs": [
+        "predicted_actions",
+        "loss"
+      ]
+    },
+    "nodes": {
+      "state_embeddings": {
+        "class_path": "lib.modules.dt.dt_encoder.StateEncoder",
+        "init_args": {
+          "state_dim": "!const state_dim",
+          "embed_dim": "!const embed_dim",
+          "max_ep_len": "!const max_ep_len"
+        },
+        "inputs": {
+          "states": "states",
+          "timesteps": "timesteps"
+        },
+        "expected_output": "(B, T, embed_dim)"
+      },
+      "action_embeddings": {
+        "class_path": "lib.modules.dt.dt_encoder.ActionEncoder",
+        "init_args": {
+          "act_dim": "!const act_dim",
+          "embed_dim": "!const embed_dim",
+          "max_ep_len": "!const max_ep_len"
+        },
+        "inputs": {
+          "actions": "actions",
+          "timesteps": "timesteps"
+        },
+        "expected_output": "(B, T, embed_dim)"
+      },
+      "rtg_embeddings": {
+        "class_path": "lib.modules.dt.dt_encoder.RTGEncoder",
+        "init_args": {
+          "embed_dim": "!const embed_dim",
+          "max_ep_len": "!const max_ep_len"
+        },
+        "inputs": {
+          "returns_to_go": "returns_to_go",
+          "timesteps": "timesteps"
+        },
+        "expected_output": "(B, T, embed_dim)"
+      },
+      "interleaved_sequence": {
+        "class_path": "lib.modules.dt.dt_interleave.InterleaveEmbeddings",
+        "init_args": {
+          "embed_dim": "!const embed_dim"
+        },
+        "inputs": {
+          "state_embeddings": "state_embeddings",
+          "action_embeddings": "action_embeddings",
+          "rtg_embeddings": "rtg_embeddings"
+        },
+        "expected_output": "(B, 3*T, embed_dim)"
+      },
+      "transformer_output": {
+        "class_path": "lib.modules.dt.dt_core.TransformerCore",
+        "init_args": {
+          "embed_dim": "!const embed_dim",
+          "num_layers": "!const transformer_layers",
+          "num_heads": "!const transformer_heads",
+          "mlp_dim": "!const mlp_dim",
+          "max_seq_len": "!const max_seq_len",
+          "attn_dropout": "!const attn_dropout",
+          "resid_dropout": "!const resid_dropout"
+        },
+        "inputs": {
+          "sequence": "interleaved_sequence",
+          "attention_mask": "attention_mask"
+        },
+        "expected_output": "(B, T, embed_dim)"
+      },
+      "predicted_actions": {
+        "class_path": "lib.modules.dt.dt_head.ActionHead",
+        "init_args": {
+          "embed_dim": "!const embed_dim",
+          "act_dim": "!const act_dim",
+          "action_tanh": "!const action_tanh"
+        },
+        "inputs": {
+          "transformer_output": "transformer_output"
+        },
+        "expected_output": "(B, T, act_dim)"
+      },
+      "loss": {
+        "class_path": "lib.modules.losses.MaskedMSELoss",
+        "init_args": {},
+        "inputs": {
+          "predictions": "predicted_actions",
+          "targets": "actions",
+          "mask": "attention_mask"
+        },
+        "expected_output": "scalar"
+      }
+    },
+    "training_stages": [
+      {
+        "name": "main",
+        "trainable_nodes": [
+          "state_embeddings",
+          "action_embeddings",
+          "rtg_embeddings",
+          "interleaved_sequence",
+          "transformer_output",
+          "predicted_actions"
+        ],
+        "loss_node": "loss",
+        "checkpoint_prefix": "auctionnet_dt"
+      }
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+Propose an improved blueprint by providing the complete graph in a structured
+JSON format.  You MUST include ALL graph nodes (both changed and unchanged) —
+the framework will use your nodes as-is.
+
+CRITICAL — INCREMENTAL EVOLUTION:
+Copy ALL existing parent nodes into your response FIRST, then ADD your new
+nodes. Do NOT remove or replace any parent nodes that are working — evolution
+succeeds by accumulating modules over generations, not by redesigning from
+scratch each time. Your job is to ADD one new capability, not to rebuild.
+
+You MUST respond with:
+
+<NAME>
+A shortened name summarizing the blueprint you are proposing. Lowercase, no spaces, underscores allowed.
+</NAME>
+
+<DESCRIPTION>
+The OVERALL description of the algorithm — what it does and how it works as a whole (not just what you changed). This will be stored in meta.description.
+Your specific change and its rationale should go in design.core_insight within the BLUEPRINT JSON.
+</DESCRIPTION>
+
+<BLUEPRINT>
+```json
+{
+  "constants": {
+    "embed_dim": 128,
+    "transformer_layers": 4
+  },
+  "design": {
+    "core_insight": "Your algorithmic insight here",
+    "key_innovations": [
+      {"name": "my_idea", "description": "What it does", "hypothesis": "Why it helps"}
+    ]
+  },
+{blueprint_example}
+}
+```
+</BLUEPRINT>
+
+Each node SHOULD include an `expected_output` field declaring its output tensor shape in symbolic notation (e.g., `"(B, T, embed_dim)"`, `"scalar"`). This helps the framework validate shape compatibility and reduces dimension errors.
+
+## Operator Classification
+
+When designing the graph, each node's `class_path` falls into one of two categories:
+
+### 1. Ready-to-Use Operators (use directly, NO code needed)
+These are listed in the "Available Operators" section. Use their exact `class_path`.
+Examples: `lib.modules.dt_encoder.DTEncoder`, `lib.modules.ops.MLP`, `torch.nn.LayerNorm`
+
+### 2. New Operators (MUST provide specification + code)
+If your design requires an operator not in the available list, you MUST:
+1. Declare it in the `"new_operators"` section of your JSON (see below)
+2. Provide its Python implementation in a `<CODE>` block
+
+For each new operator, specify in `"new_operators"`:
+```json
+{
+  "new_operators": {
+    "generated_lib.residual_block.ResidualBlock": {
+      "description": "Residual connection block for deeper networks",
+      "init_args": {"embed_dim": "int", "dropout": "float"},
+      "forward_inputs": {"x": "(B, T, embed_dim)"},
+      "forward_output": "(B, T, embed_dim) — same shape as input",
+      "computation_logic": "LayerNorm -> Linear -> ReLU -> Dropout -> Linear -> Add(input)"
+    }
+  }
+}
+```
+
+Then provide the implementation:
+
+<CODE>
+```python
+import torch
+import torch.nn as nn
+
+class ResidualBlock(nn.Module):
+    def __init__(self, embed_dim: int, dropout: float = 0.1):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.LayerNorm(embed_dim),
+            nn.Linear(embed_dim, embed_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(embed_dim, embed_dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + self.net(x)
+```
+</CODE>
+
+**RULES**:
+- You only need to include the sections you want to CHANGE. Omitted sections keep parent values.
+- `graph_nodes`: REPLACES ALL nodes entirely — you MUST include ALL nodes (both changed and unchanged). If you omit a node, it will be REMOVED from the graph. Always copy ALL unchanged parent nodes into your response first, then add your new nodes. Do NOT drop parent nodes — they are the accumulated result of many generations of successful evolution.
+- `training_stages`: REPLACES all stages entirely — include ALL stages with the complete `trainable_nodes` list (including nodes inherited from the parent).
+  - Each stage specifies `name`, `trainable_nodes`, `loss_node`, and `checkpoint_prefix`.
+  - `trainable_nodes` MUST list all nodes that have learnable parameters (e.g., MLP, DecisionTransformer, LayerNorm, Scale, WeightedAdd). Do NOT include parameter-free nodes like Identity, Add, Concat, Exp, StateExtractor, or loss nodes.
+- `constants`: Merged with parent — only include changed/new constants.
+- `design`: Merged with parent — update core_insight to reflect your changes.
+- `new_operators`: Declare specs for ANY operator not in the Available Operators list. The framework will auto-generate code if you forget the `<CODE>` block, but providing it yourself is more reliable.
+- For `!const` references in init_args, use the string format: `"!const embed_dim"`.
+{blueprint_output_rules}
+- Use ONLY class_paths from the Available Operators list, or declare new ones in `new_operators` with a `<CODE>` block.
+- Do NOT modify training parameters (optimizer, scheduler, loss_function, batch_size, etc.) — they are fixed.
+

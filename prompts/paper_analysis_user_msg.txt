@@ -1,0 +1,32 @@
+## Paper/Article to Analyse
+
+**Title**: {title} ({year})
+
+{content_section}
+{algorithm_context}
+## Instructions
+
+{content_note}
+
+Provide a CONCISE analysis in EXACTLY this format. Each section must be 1-2 sentences only — focus on the single most important point. The entire analysis should fit within 300 words.
+
+<MOTIVATION>
+One sentence: what core problem does this paper solve?
+</MOTIVATION>
+
+<CORE_INNOVATION>
+One sentence: what is the key technical idea? Name the specific mechanism/architecture/loss.
+</CORE_INNOVATION>
+
+<METHOD>
+2-3 sentences maximum: describe the architecture or algorithm at a level sufficient for a skilled engineer to understand the approach. Focus on what makes it different, not general background.
+</METHOD>
+
+<RELEVANCE>
+1-2 sentences: how could this specifically inform or improve our autobidding algorithm?
+</RELEVANCE>
+
+<ACTIONABLE_IDEAS>
+List 1-3 concrete, one-sentence ideas that could be directly applied to our algorithm design.
+</ACTIONABLE_IDEAS>
+ 

@@ -1,0 +1,48 @@
+## Experiment to Analyse
+
+{experiment_data}
+
+## Current Wiki State
+
+Overview (current):
+{existing_overview}
+
+Existing knowledge pages:
+{existing_pages_summary}
+
+## Your Task
+
+Analyse this experiment and produce a structured analysis in EXACTLY this format:
+
+<KNOWLEDGE_TYPE>
+One of: effective_pattern | failure_pattern | operator_insight | no_new_knowledge
+
+IMPORTANT classification rules:
+- 'IMPROVED over parent' means the score BEAT the parent generation. This is an effective_pattern — the modification produced a real improvement over the parent, even if the score has not yet surpassed the global best.
+- Use 'failure_pattern' ONLY for experiments that clearly failed: FAILED (runtime error) or NO IMPROVEMENT over parent.
+- Use 'operator_insight' for reusable operator-level learnings (e.g., dimension rules, init patterns, coding pitfalls) regardless of outcome.
+</KNOWLEDGE_TYPE>
+
+<PAGE_NAME>
+A short, descriptive snake_case name for the knowledge page (e.g., budget_gating_mechanism, concat_dimension_fix). If updating an existing page, use the existing page name. If no_new_knowledge, write 'none'.
+</PAGE_NAME>
+
+<ANALYSIS>
+Write a DENSE, telegram-style knowledge entry (max 800 chars). Every sentence must carry unique, non-obvious information. NO filler, NO narrative, NO restating the experiment setup. Structure:
+- Line 1: KEY FINDING in one sentence (what worked/failed and the quantitative delta)
+- Line 2-3: WHY it worked/failed (mechanism, not description)
+- Line 4: REUSABLE RULE — a concrete, actionable principle other experiments can apply
+- Link related pages using double square brackets. Targets must be listed under Existing knowledge pages or be knowledge/operator pages actually created by this response. Use declared snake_case page names; never invent targets or copy example names.
+
+BAD (redundant): "The experiment added X to do Y. X was intended to improve Z. The result showed improvement."
+GOOD (dense): "Budget-embed MLP (+2.9 score) — injecting budget-left ratio into state embeddings gives transformer explicit spend-awareness. Strongest gains at 3k+ budget tier. Rule: always embed remaining-budget as additive conditioning, not concatenation."
+</ANALYSIS>
+
+<OPERATOR_INSIGHT>
+(Optional) If the experiment revealed any operator-level insight — e.g., a dimension rule, an init-arg constraint, a coding pattern that caused or prevented an error — describe it here in 2-3 sentences with a snake_case name in the first line. Write 'none' if no operator insight.
+Format: first line is the page name (snake_case), remaining lines are the insight description.
+</OPERATOR_INSIGHT>
+
+<OVERVIEW_UPDATE>
+One sentence to add to the evolution overview, capturing the key takeaway from this experiment. Start with 'Gen N: ...'.
+</OVERVIEW_UPDATE>

@@ -1,0 +1,23 @@
+Below is the CURRENT evolution overview and NEW knowledge pages added since the last overview update. Update the overview by integrating the new knowledge.
+
+Rules:
+1. Add new entries from the new knowledge pages to the appropriate sections.
+2. **SIZE CONTROL** — the overview MUST stay under 5000 words. To achieve this:
+   - In Trajectory Summary: keep only the 5 most recent generations as full rows using EXACTLY this format: `| Gen | Score | Δ vs Parent | Core Change | Key Outcome |`. Do NOT use per-tier/per-budget columns — those details belong in knowledge pages. Compress older generations into a 1-2 sentence "Earlier:" prefix (e.g. "Earlier: Gen 1-5 explored concat/FiLM conditioning; FiLM (Gen 3, +5.0) was the first success.")
+   - In Effective/Failure Patterns: merge entries that share the same root cause or mechanism into a single entry with multiple generation references. Keep at most 7 effective and 6 failure entries.
+   - In Operator Insights: merge duplicates and closely related insights. Keep at most 8 entries. **IMPORTANT**: Operator Insights MUST only contain **universal framework rules** (e.g. shape alignment, gradient capping, loss weight limits, init_args matching) that apply regardless of which specific custom operators are used. Do NOT include insights that are specific to particular `generated_lib` custom operators (e.g. specific EMA teacher implementations, specific VQ embedding configurations) — each child only inherits its parent's operator library, so referencing operators from other lineages causes module-not-found errors.
+   - In Literature: keep only the 5 most relevant references.
+3. Update the Trend Assessment based on the new data points. The Trend Assessment should ONLY analyse what has already happened. Do NOT include forward-looking suggestions here — those belong exclusively in Promising Directions.
+4. Update the Exploration Balance table: add rows for new themes and update attempt counts / scores for existing themes. The table format is: Theme | Description | Attempts | Share | Avg Score | Best Score. The Description column MUST be preserved — it explains the defining architectural patterns of each theme so that the exploration LLM knows what to avoid. The total attempts MUST equal the total number of non-seed generations. Add an Imbalance Warning if any theme cluster dominates a disproportionate share.
+5. Update Promising Directions: remove directions that have already been tried, add new ones if the exploration balance suggests they are needed. Split into Exploration-oriented (majority) and Exploitation-oriented (minority). End with a priority allocation statement. This is the ONLY section that should contain forward-looking proposals.
+6. Keep the same 8-section structure: Trajectory Summary, Effective Patterns, Failure Patterns, Operator Insights, Relevant Literature, Trend Assessment, Exploration Balance, Promising Directions.
+7. Use [[page_name]] wikilinks throughout. Write with maximum information density — every sentence must carry unique information.
+
+## Current Overview
+{existing_overview}
+
+## New Knowledge Pages (since last update)
+{new_knowledge}
+{meta_section}{exploration_stats_section}
+
+Reply with ONLY the updated overview content (starting with '# Evolution Overview').

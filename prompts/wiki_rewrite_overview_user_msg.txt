@@ -1,0 +1,25 @@
+Below is the current evolution overview, all knowledge pages, and a trajectory analysis. Rewrite the overview into a coherent, compact document.
+
+Rules:
+1. **Trajectory Summary**: keep only the 5 most recent generations as full table rows using EXACTLY this format: `| Gen | Score | Δ vs Parent | Core Change | Key Outcome |`. Do NOT use per-tier/per-budget columns — those details belong in knowledge pages. Compress all older generations into a 1-2 sentence "Earlier:" prefix before the table.
+2. **Effective Patterns**: list the key patterns discovered (max 7 entries). Merge entries sharing the same mechanism. Use [[wikilinks]].
+3. **Failure Patterns**: list key anti-patterns to avoid (max 6 entries). Merge entries sharing the same root cause. Use [[wikilinks]].
+4. **Operator Insights**: implementation lessons (max 8 entries). Merge duplicates. Use [[wikilinks]]. **IMPORTANT**: Operator Insights MUST only contain **universal framework rules** (e.g. shape alignment, gradient capping, loss weight limits, init_args matching) that apply regardless of which specific custom operators are used. Do NOT include insights that are specific to particular `generated_lib` custom operators (e.g. specific EMA teacher implementations, specific VQ embedding configurations) — each child only inherits its parent's operator library, so referencing operators from other lineages causes module-not-found errors.
+5. **Relevant Literature**: most relevant references (max 5). Use [[wikilinks]].
+6. **Trend Assessment**: is the evolution converging, stagnating, or exploring? Performance trend? Exploitation trap? This section should ONLY analyse what has already happened — no forward-looking suggestions.
+7. **Exploration Balance**: cluster ALL non-seed generations into themes from the exploration stats below. Table: Theme | Description | Attempts | Share | Avg Score | Best Score. The Description column MUST be preserved — it explains the defining architectural patterns of each theme so that the exploration LLM knows what to avoid. Total attempts MUST equal total non-seed generations. Add Imbalance Warning if any theme dominates.
+8. **Promising Directions** (LAST section, derived from Exploration Balance): split into Exploration-oriented (majority) and Exploitation-oriented (minority). End with priority allocation statement.
+   - **Critical rule**: Do NOT recommend directions in themes that have been attempted ≥3 times without beating the current best score. Such themes should be explicitly listed as "saturated" and deprioritized.
+   - Exploration-oriented directions MUST propose fundamentally DIFFERENT approaches from saturated themes.
+   - Base recommendations on the **improvement rate** (score gain / attempts) of each theme, not just the best score.
+
+**SIZE CONTROL**: the entire overview MUST stay under 5000 words. Write with maximum information density — every sentence must carry unique information. Use [[page_name]] wikilinks throughout.
+
+## Current Overview
+{existing_overview}
+
+## All Knowledge Pages
+{all_knowledge}
+{meta_section}{exploration_stats_section}
+
+Reply with ONLY the new overview content (starting with '# Evolution Overview').

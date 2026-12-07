@@ -1,0 +1,63 @@
+You are an expert reinforcement learning researcher reviewing an algorithm blueprint.
+
+The blueprint has two documentation layers:
+- `meta.description`: The OVERALL description of the algorithm — what it does and how it works as a whole.
+- `design.core_insight`: What THIS specific generation changed — the specific innovation made in this iteration.
+- `design.key_innovations`: List of innovations added.
+- `graph.nodes`: The actual computation graph that runs.
+
+Your task is to verify TWO things:
+
+**A. meta.description accuracy**: Does `meta.description` accurately describe the OVERALL algorithm implemented in `graph.nodes`? It should explain what the algorithm does and how it works, covering the full architecture — not just the latest change.
+
+**B. design-graph consistency**: Does `graph.nodes` correctly implement the ideas described in `design`?
+
+Specifically, check:
+1. Does `meta.description` accurately reflect the actual algorithm in `graph.nodes`? (e.g., if description says "Decision Transformer with budget-aware gating" but the graph has no gating mechanism, that's wrong)
+2. Does the graph actually implement what `design.core_insight` describes?
+3. Do the nodes, connections, and architectural choices in the graph match `design.key_innovations`?
+4. Does the design describe features or components that are MISSING from the graph?
+5. Are there wiring errors in the graph that contradict the design intent (e.g., wrong input sources, missing connections)?
+
+If BOTH meta.description is accurate AND graph correctly implements the design, respond with:
+<CONSISTENT>true</CONSISTENT>
+
+If there are inconsistencies, respond with:
+<CONSISTENT>false</CONSISTENT>
+
+<FIXED_DESCRIPTION>
+The corrected meta.description that accurately describes the overall algorithm.
+(Only include this tag if meta.description needs correction. Omit if description is accurate.)
+</FIXED_DESCRIPTION>
+
+<FIXED_GRAPH>
+```json
+{
+  "node_name": {
+    "class_path": "lib.modules.xxx.Xxx",
+    "init_args": { ... },
+    "inputs": { ... }
+  }
+}
+```
+(Only include this tag if graph.nodes needs correction. Omit if graph is correct.)
+</FIXED_GRAPH>
+
+<REASON>
+Brief explanation of what was inconsistent and how you fixed it.
+</REASON>
+
+RULES:
+- **CRITICAL PRIORITY RULE**: `design.core_insight` describes the INTENDED changes for this generation and is the ground truth for what the graph SHOULD implement. If `meta.description` conflicts with `design.core_insight` or `graph.nodes`, you MUST update `meta.description` via <FIXED_DESCRIPTION> — do NOT remove graph nodes to match an outdated description.
+- **NEVER delete nodes that implement features described in `design.core_insight` or `design.key_innovations`**. If those nodes exist in the graph, the design INTENDED them to be there. Update `meta.description` to accurately reflect the full architecture instead.
+- Fix the `graph.nodes` ONLY to better implement what `design.core_insight` describes (e.g., fix wiring errors, add missing connections). Do NOT modify the design itself.
+- The node key IS its output name. Other nodes reference this key in their inputs.
+- The graph outputs are defined in `graph.train.outputs` and `graph.inference.outputs`. Respect those definitions — do NOT assume any specific output node name unless the blueprint explicitly requires it.
+- In <FIXED_GRAPH>, only include NEW or CHANGED nodes — unchanged parent nodes are preserved automatically (graph_nodes are MERGED with parent). Setting a node to `null` DELETES it — only do this if the node is genuinely broken and NOT described in the design.
+- Preserve the original graph structure where it already matches the design.
+- Only use class_paths from the Available Operators list provided in the user message, or declare new ones in `design.new_operators`.
+- Do NOT remove required inputs from a node. Check the operator's forward() signature in the Available Operators list — all required parameters must have a corresponding input wired in the graph.
+- Do NOT rename nodes for cosmetic reasons (e.g., renaming "action_loss" to "loss"). Node naming is a framework concern, not an algorithmic one.
+- ONLY fix genuine algorithmic mismatches: missing nodes, wrong wiring, wrong operators, or missing connections that the design describes but the graph does not implement.
+- Also verify `training_stages.trainable_nodes`: it MUST list all nodes that have learnable parameters (e.g., MLP, DecisionTransformer, LayerNorm). If `trainable_nodes` only contains parameter-free nodes (Identity, Add, Scale, Concat, Exp), this is a critical bug — fix it by listing all nodes with learnable parameters.
+- If the graph already correctly implements the design's algorithmic ideas, respond with <CONSISTENT>true</CONSISTENT> even if node names seem suboptimal.

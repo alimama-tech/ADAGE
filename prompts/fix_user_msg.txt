@@ -1,0 +1,25 @@
+## Current Blueprint (FAILED)
+```json
+{blueprint_yaml}
+```
+
+{dataflow_graph}
+
+## Available Operators
+{available_operators}
+{node_schema_section}
+{generated_operator_code_section}
+{fix_history_section}
+## Error
+{error_message}
+
+The blueprint above failed during evaluation. Please fix the issue and provide
+a corrected version. Common issues:
+- Invalid class_path references (MUST use only operators from the Available Operators list, or provide new operator code in a <CODE> block)
+- Dimensional mismatches between connected nodes
+- Missing required init_args or inputs
+- Invalid JSON syntax
+- class_path referencing a ClassName that does not exist in the Python file (check class names match exactly)
+
+IMPORTANT: After fixing the reported error, trace tensor shapes through the
+ENTIRE downstream graph to ensure no other nodes will break.

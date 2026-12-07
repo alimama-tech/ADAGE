@@ -1,0 +1,11 @@
+# Training and offline evaluation
+torch>=2.0
+numpy>=1.24
+pandas>=1.5.3
+scipy>=1.10          # return-weighted / advantage-weighted trajectory sampling
+scikit-learn>=1.3    # advantage-weighted sampling ("AW") only
+pyyaml>=6.0
+pyarrow>=12.0        # Parquet traffic cache read/written by TestDataLoader
+
+# OpenAI-compatible LLM access
+httpx>=0.24

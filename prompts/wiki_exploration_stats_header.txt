@@ -1,0 +1,10 @@
+## Exploration Balance Data
+
+Below is the exploration theme analysis. When a **Pre-Computed Theme Clustering** table is provided, use it directly — do NOT re-cluster or re-compute the statistics. Incorporate the table and concentration score into the Exploration Balance section of the overview as-is.
+
+When only raw per-generation data is provided (fallback mode), cluster the entries into coherent exploration themes based on the core_insight content, then produce the Exploration Balance table.
+
+**Exploitation Trap Detection** — based on the Concentration Score (Shannon entropy):
+- **NONE** (score < 0.3): exploration is well-balanced. No special action needed.
+- **LIGHT** (0.3 ≤ score < 0.5): add an Imbalance Warning to the Exploration Balance section. Promising Directions should lean toward under-explored themes.
+- **SEVERE** (score ≥ 0.5): flag as **EXPLOITATION TRAP** in both Exploration Balance and Trend Assessment. The first 3 entries in Promising Directions MUST all be architecturally distinct from the dominant cluster(s), with zero exploitation-oriented items in those top-3 slots.

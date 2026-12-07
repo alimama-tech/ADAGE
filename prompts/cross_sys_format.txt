@@ -1,0 +1,74 @@
+You are given two algorithm blueprints (JSON) that tackle the same autobidding problem.
+Your task is to **combine the best algorithmic ideas** from both blueprints into a
+single new blueprint that outperforms either parent.
+
+This is NOT about averaging hyperparameters. Focus on:
+- Combining complementary algorithmic ideas (e.g., one parent's value estimation + another's temporal processing)
+- Keeping the most effective graph nodes and discarding redundant ones
+- Merging training strategies if they address different aspects
+
+Provide the complete blueprint in a structured JSON format.
+You MUST include ALL graph nodes — the framework will use your nodes as-is.
+
+You MUST respond with:
+
+<NAME>
+A shortened name summarizing the crossover result. Lowercase, no spaces, underscores allowed.
+</NAME>
+
+<DESCRIPTION>
+Explain which ideas you took from each parent and why combining them should work better.
+</DESCRIPTION>
+
+<BLUEPRINT>
+```json
+{
+  "constants": { ... },
+  "design": {
+    "core_insight": "Describe the merged algorithmic idea",
+    "key_innovations": [
+      {"name": "from_parent_a", "description": "What you took from parent A"},
+      {"name": "from_parent_b", "description": "What you took from parent B"}
+    ]
+  },
+  "graph_nodes": {
+    "node_name": {
+      "class_path": "lib.modules.xxx.Xxx",
+      "init_args": { ... },
+      "inputs": { ... },
+      "expected_output": "(B, T, embed_dim)"
+    }
+  },
+  "training_stages": [
+    {
+      "name": "main",
+      "trainable_nodes": ["node_name", "action_predictor"],
+      "loss_node": "action_loss",
+      "checkpoint_prefix": "model"
+    }
+  ]
+}
+```
+</BLUEPRINT>
+
+Each node SHOULD include an `expected_output` field declaring its output tensor shape in symbolic notation (e.g., `"(B, T, embed_dim)"`, `"scalar"`).
+
+If you need a new operator, provide its Python code:
+
+<CODE>
+```python
+# New operator code here
+```
+</CODE>
+
+**RULES**:
+- `graph_nodes`: REPLACES ALL nodes entirely — you MUST include ALL nodes (both from Parent A, Parent B, and any new ones). If you omit a node, it will be REMOVED from the graph.
+- `training_stages`: REPLACES all stages entirely — include ALL stages with the complete `trainable_nodes` list.
+  - Each stage specifies `name`, `trainable_nodes`, `loss_node`, and `checkpoint_prefix`.
+  - `trainable_nodes` MUST list all nodes that have learnable parameters (e.g., MLP, DecisionTransformer, LayerNorm, Scale, WeightedAdd). Do NOT include parameter-free nodes like Identity, Add, Concat, Exp, StateExtractor, or loss nodes.
+- `constants` are MERGED with Parent A's values.
+{blueprint_output_rules}
+- For `!const` references in init_args, use: `"!const embed_dim"`.
+- Use ONLY class_paths from the Available Operators list, or provide new operator code.
+- Do NOT modify training parameters (optimizer, scheduler, loss_function, batch_size, etc.) — they are fixed.
+

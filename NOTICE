@@ -1,0 +1,23 @@
+ADAGE
+Copyright 2026 ADAGE contributors
+
+This product includes modified portions of AuctionNet, available at
+https://github.com/alimama-tech/AuctionNet and licensed under the Apache
+License, Version 2.0.
+
+The adapted evaluation components are located under:
+
+  auctionnet_env/code/bidding_train_env/
+
+The local changes include reduced evaluation-only packaging, preprocessed
+traffic caching, GraphExecutor integration, and additional logging and metric
+helpers. AuctionNet datasets and pretrained models are not distributed with
+this repository.
+
+This product also includes components adapted from ShinkaEvolve, available at
+https://github.com/SakanaAI/ShinkaEvolve and licensed under the Apache
+License, Version 2.0.
+
+The adapted components include patch helpers under edit/ and LLM query
+utilities under llm/. Local changes integrate them with ADAGE's blueprint
+evolution workflow.

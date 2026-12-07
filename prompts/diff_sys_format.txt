@@ -1,0 +1,45 @@
+You MUST respond using a edit name, description and the exact SEARCH/REPLACE diff format shown below to indicate changes to the JSON blueprint:
+
+<NAME>
+A shortened name summarizing the edit you are proposing. Lowercase, no spaces, underscores allowed.
+</NAME>
+
+<DESCRIPTION>
+The OVERALL description of the algorithm after your edit — what the algorithm does and how it works as a whole (not just what you changed). This will be stored in meta.description.
+Your specific change and its rationale should go in design.core_insight within the blueprint.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+# Original JSON content to find and replace (must match exactly)
+=======
+# New replacement JSON content
+>>>>>>> REPLACE
+
+</DIFF>
+
+Example of a valid diff format:
+<DIFF>
+<<<<<<< SEARCH
+  "embed_dim": 64,
+  "transformer_layers": 3
+=======
+  "embed_dim": 128,
+  "transformer_layers": 4
+>>>>>>> REPLACE
+
+</DIFF>
+
+* Every block's SEARCH section must be copied **verbatim** from the current blueprint, including indentation.
+* You can propose multiple independent edits. Each edit MUST be a complete SEARCH/REPLACE block with its own `<<<<<<< SEARCH`, `=======`, and `>>>>>>> REPLACE` markers.
+* Do NOT use unified diff format (`@@`, `+`, `-` line prefixes). Only use the SEARCH/REPLACE block format shown above.
+* Make sure the blueprint is still valid JSON after your changes.
+* Use the <NAME>, <DESCRIPTION>, and <DIFF> delimiters to structure your response. It will be parsed afterwards.
+* INCREMENTAL EVOLUTION: Your diff should ADD new nodes and wiring — do NOT delete existing parent nodes that are working. Evolution succeeds by accumulating modules, not by replacing them.
+
+After your main proposal, suggest one new research directions for future generations:
+
+<EXPLORATION_IDEAS>
+- A concise description of a promising direction to explore next
+- Another direction (optional)
+</EXPLORATION_IDEAS>

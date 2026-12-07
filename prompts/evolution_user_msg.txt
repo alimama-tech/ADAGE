@@ -1,0 +1,15 @@
+## Current Blueprint
+```json
+{blueprint_yaml}
+```
+
+{dataflow_graph}
+
+{best_blueprint_analysis}
+
+## Available Operators
+{available_operators}
+
+## Previous Errors (from recent failed generations)
+{previous_errors}
+Do NOT repeat the same mistakes. If a direction has failed before, choose a different approach.
